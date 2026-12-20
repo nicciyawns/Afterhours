@@ -1,0 +1,1232 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AFTER HOURS — Your Private Journal</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Caveat:wght@400;500;600&family=Courier+Prime&display=swap');
+
+:root {
+  --bg:#eee9e2;
+  --panel:#faf7f2;
+  --paper:#fffdf8;
+  --text:#39332f;
+  --muted:#94877e;
+  --accent:#997b70;
+  --line:#e7ddd2;
+  --shadow:0 10px 35px rgba(62,45,35,.08);
+  --font:'DM Sans',sans-serif;
+}
+
+* {box-sizing:border-box}
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font);
+  transition:.3s;
+}
+
+button,input,textarea,select {font:inherit}
+button {cursor:pointer}
+
+#authScreen {
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:25px;
+  background:
+    radial-gradient(circle at 20% 20%,#d8c8bc,transparent 35%),
+    radial-gradient(circle at 80% 80%,#d9d1c9,transparent 35%),
+    var(--bg);
+}
+
+.auth-card {
+  width:100%;
+  max-width:420px;
+  padding:45px 38px;
+  background:var(--panel);
+  border:1px solid white;
+  border-radius:22px;
+  box-shadow:var(--shadow);
+  text-align:center;
+}
+
+.logo {
+  font-family:'Playfair Display',serif;
+  font-size:35px;
+  letter-spacing:4px;
+  margin-bottom:8px;
+}
+
+.subtitle {
+  color:var(--muted);
+  font-size:13px;
+  margin-bottom:30px;
+}
+
+.auth-card input {
+  width:100%;
+  padding:14px;
+  margin:7px 0;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:white;
+  outline:none;
+}
+
+.auth-card input:focus {
+  border-color:var(--accent);
+}
+
+.primary {
+  background:var(--accent);
+  color:white;
+  border:0;
+  padding:13px 20px;
+  border-radius:10px;
+  transition:.2s;
+}
+
+.primary:hover {filter:brightness(.92);transform:translateY(-1px)}
+
+.auth-card .primary {width:100%;margin-top:12px}
+
+.small-note {
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.6;
+  margin-top:20px;
+}
+
+#app {display:none;min-height:100vh}
+
+.topbar {
+  height:72px;
+  background:var(--panel);
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 5%;
+  position:sticky;
+  top:0;
+  z-index:5;
+}
+
+.brand {
+  font-family:'Playfair Display',serif;
+  letter-spacing:3px;
+  font-size:21px;
+}
+
+.top-right {display:flex;align-items:center;gap:12px}
+
+.icon-btn {
+  border:1px solid var(--line);
+  background:transparent;
+  color:var(--text);
+  border-radius:9px;
+  padding:9px 12px;
+}
+
+.icon-btn:hover {background:var(--bg)}
+
+.layout {
+  display:grid;
+  grid-template-columns:235px 1fr;
+  max-width:1500px;
+  margin:auto;
+  min-height:calc(100vh - 72px);
+}
+
+.sidebar {
+  padding:30px 20px;
+  border-right:1px solid var(--line);
+  background:rgba(255,255,255,.18);
+}
+
+.greeting {
+  font-family:'Playfair Display',serif;
+  font-size:23px;
+  margin-bottom:5px;
+}
+
+.date {
+  font-size:12px;
+  color:var(--muted);
+  margin-bottom:30px;
+}
+
+.nav-label {
+  font-size:10px;
+  letter-spacing:2px;
+  color:var(--muted);
+  margin:25px 0 10px;
+}
+
+.nav-btn {
+  width:100%;
+  padding:12px;
+  border:0;
+  background:transparent;
+  text-align:left;
+  color:var(--text);
+  border-radius:9px;
+  margin:3px 0;
+}
+
+.nav-btn:hover,.nav-btn.active {
+  background:var(--panel);
+  color:var(--accent);
+}
+
+.sidebar-bottom {
+  margin-top:35px;
+  font-size:11px;
+  color:var(--muted);
+  line-height:1.7;
+}
+
+main {padding:35px 5%;min-width:0}
+
+.page {display:none}
+.page.active {display:block}
+
+.page-heading {
+  font-family:'Playfair Display',serif;
+  font-size:31px;
+  margin:0 0 7px;
+}
+
+.page-subtitle {
+  color:var(--muted);
+  font-size:13px;
+  margin-bottom:28px;
+}
+
+.welcome {
+  padding:27px;
+  border-radius:16px;
+  background:var(--panel);
+  border:1px solid white;
+  box-shadow:var(--shadow);
+  margin-bottom:25px;
+}
+
+.welcome h2 {
+  font-family:'Playfair Display',serif;
+  font-weight:400;
+  font-size:25px;
+  margin:0 0 8px;
+}
+
+.welcome p {
+  color:var(--muted);
+  font-size:13px;
+  margin:0;
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+  margin-bottom:28px;
+}
+
+.stat {
+  background:var(--panel);
+  padding:20px;
+  border-radius:13px;
+  border:1px solid white;
+}
+
+.stat strong {
+  display:block;
+  font-family:'Playfair Display',serif;
+  font-size:27px;
+  margin-bottom:5px;
+}
+
+.stat span {font-size:11px;color:var(--muted)}
+
+.section-title {
+  font-family:'Playfair Display',serif;
+  font-size:20px;
+  margin:25px 0 15px;
+}
+
+.entry-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:15px;
+}
+
+.entry-card {
+  background:var(--paper);
+  border:1px solid var(--line);
+  padding:20px;
+  border-radius:13px;
+  min-height:160px;
+  cursor:pointer;
+  transition:.2s;
+  position:relative;
+}
+
+.entry-card:hover {
+  transform:translateY(-3px);
+  box-shadow:var(--shadow);
+}
+
+.entry-card h3 {
+  font-family:'Playfair Display',serif;
+  font-weight:500;
+  margin:0 0 9px;
+  font-size:19px;
+}
+
+.entry-card p {
+  font-size:12px;
+  line-height:1.6;
+  color:var(--muted);
+  display:-webkit-box;
+  -webkit-line-clamp:3;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+
+.entry-meta {font-size:10px;color:var(--muted)}
+
+.entry-card .favorite {
+  position:absolute;
+  top:13px;
+  right:14px;
+  color:var(--accent);
+}
+
+.toolbar {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-bottom:20px;
+}
+
+.toolbar input,.toolbar select {
+  padding:11px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:var(--panel);
+  color:var(--text);
+  outline:none;
+}
+
+.toolbar input {flex:1;min-width:160px}
+
+.secondary {
+  border:1px solid var(--line);
+  background:var(--panel);
+  color:var(--text);
+  padding:11px 15px;
+  border-radius:9px;
+}
+
+.secondary:hover {background:var(--bg)}
+
+.empty {
+  padding:45px 20px;
+  text-align:center;
+  color:var(--muted);
+  border:1px dashed var(--line);
+  border-radius:14px;
+  font-size:13px;
+}
+
+.editor {
+  background:var(--panel);
+  border:1px solid white;
+  border-radius:16px;
+  padding:25px;
+  box-shadow:var(--shadow);
+}
+
+.editor input,.editor textarea,.editor select {
+  width:100%;
+  padding:12px;
+  border:1px solid var(--line);
+  background:var(--paper);
+  color:var(--text);
+  border-radius:9px;
+  outline:none;
+  margin-bottom:12px;
+}
+
+.editor textarea {
+  min-height:300px;
+  resize:vertical;
+  line-height:1.9;
+  font-size:15px;
+}
+
+.editor label,.setting-label {
+  display:block;
+  color:var(--muted);
+  font-size:11px;
+  margin:10px 0 6px;
+}
+
+.editor-actions {
+  display:flex;
+  gap:9px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+
+.paper-preview {
+  padding:18px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:var(--paper);
+  margin:15px 0;
+  min-height:80px;
+  line-height:1.8;
+}
+
+.settings-card {
+  background:var(--panel);
+  border:1px solid white;
+  border-radius:14px;
+  padding:23px;
+  margin-bottom:17px;
+}
+
+.settings-card h3 {
+  font-family:'Playfair Display',serif;
+  font-weight:500;
+  margin-top:0;
+}
+
+.settings-card p {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+}
+
+.settings-card input,.settings-card select {
+  padding:11px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:var(--paper);
+  color:var(--text);
+  margin:5px 5px 5px 0;
+  max-width:100%;
+}
+
+.settings-card button {margin:5px 5px 5px 0}
+
+.color-row {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:12px 0;
+}
+
+.color-option {
+  width:35px;
+  height:35px;
+  border-radius:50%;
+  border:2px solid white;
+  box-shadow:0 0 0 1px var(--line);
+  cursor:pointer;
+}
+
+.color-option.selected {outline:2px solid var(--accent)}
+
+.mood-row {
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  margin:12px 0;
+}
+
+.mood {
+  padding:10px 13px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--paper);
+  cursor:pointer;
+}
+
+.mood.selected {border-color:var(--accent);background:var(--bg)}
+
+.notice {
+  color:var(--muted);
+  font-size:11px;
+  margin-top:10px;
+  line-height:1.6;
+}
+
+#toast {
+  position:fixed;
+  bottom:25px;
+  right:25px;
+  padding:13px 18px;
+  border-radius:10px;
+  background:var(--text);
+  color:white;
+  font-size:12px;
+  opacity:0;
+  transform:translateY(10px);
+  transition:.3s;
+  pointer-events:none;
+  z-index:20;
+}
+
+#toast.show {opacity:1;transform:translateY(0)}
+
+.hidden {display:none!important}
+
+@media(max-width:750px) {
+  .layout {grid-template-columns:1fr}
+  .sidebar {
+    border-right:0;
+    border-bottom:1px solid var(--line);
+    padding:12px;
+    display:flex;
+    overflow-x:auto;
+    gap:5px;
+  }
+  .sidebar .greeting,.sidebar .date,.nav-label,.sidebar-bottom {display:none}
+  .nav-btn {white-space:nowrap;width:auto;padding:10px}
+  main {padding:25px 17px}
+  .topbar {padding:0 17px}
+  .stats {gap:8px}
+  .stat {padding:14px}
+  .stat strong {font-size:22px}
+  .editor {padding:16px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN / FIRST-TIME SETUP -->
+<section id="authScreen">
+  <div class="auth-card">
+    <div class="logo">AFTER HOURS</div>
+    <div class="subtitle">a little space that belongs only to you.</div>
+
+    <div id="setupForm">
+      <p style="font-family:'Playfair Display';font-size:19px">Let's make this yours.</p>
+      <input id="newName" placeholder="What should we call you?">
+      <input id="newPassword" type="password" placeholder="Create a password">
+      <input id="confirmPassword" type="password" placeholder="Confirm your password">
+      <button class="primary" onclick="createAccount()">Create my journal ✦</button>
+    </div>
+
+    <div id="loginForm" class="hidden">
+      <p id="loginGreeting" style="font-family:'Playfair Display';font-size:19px">Welcome back.</p>
+      <input id="loginPassword" type="password" placeholder="Enter your password">
+      <button class="primary" onclick="login()">Open my journal ✦</button>
+    </div>
+
+    <p class="small-note">
+      Your journal is saved in this browser on this device.
+      Remember your password: this version does not have password recovery.
+    </p>
+    <p id="authError" style="color:#a35d5d;font-size:12px"></p>
+  </div>
+</section>
+
+<!-- MAIN APP -->
+<div id="app">
+  <header class="topbar">
+    <div class="brand">AFTER HOURS</div>
+    <div class="top-right">
+      <span id="saveStatus" style="font-size:10px;color:var(--muted)">All changes saved</span>
+      <button class="icon-btn" onclick="lockJournal()">⌑ Lock</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="greeting" id="sideGreeting">Hello.</div>
+      <div class="date" id="todayDate"></div>
+
+      <div class="nav-label">YOUR SPACE</div>
+      <button class="nav-btn active" onclick="showPage('home',this)">⌂ &nbsp; Home</button>
+      <button class="nav-btn" onclick="showPage('entries',this)">▤ &nbsp; My entries</button>
+      <button class="nav-btn" onclick="newEntry()">＋ &nbsp; New entry</button>
+      <button class="nav-btn" onclick="showPage('favorites',this)">♡ &nbsp; Favorites</button>
+
+      <div class="nav-label">PERSONAL</div>
+      <button class="nav-btn" onclick="showPage('settings',this)">⚙ &nbsp; Settings & Privacy</button>
+
+      <div class="sidebar-bottom">
+        A quiet place for your thoughts.<br>
+        Made for the hours after everything.
+      </div>
+    </aside>
+
+    <main>
+      <!-- HOME -->
+      <section id="home" class="page active">
+        <div class="welcome">
+          <h2 id="welcomeTitle">Welcome to your little corner.</h2>
+          <p>There is no perfect way to write. Just start somewhere.</p>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><strong id="totalEntries">0</strong><span>JOURNAL ENTRIES</span></div>
+          <div class="stat"><strong id="favoriteCount">0</strong><span>FAVORITES</span></div>
+          <div class="stat"><strong id="writingDays">0</strong><span>DAYS WRITING</span></div>
+        </div>
+
+        <div class="section-title">Recently written</div>
+        <div id="recentEntries" class="entry-grid"></div>
+
+        <div class="section-title">A little reminder</div>
+        <div class="paper-preview" style="font-family:'Caveat';font-size:23px;text-align:center">
+          "You don't have to figure everything out tonight."
+        </div>
+      </section>
+
+      <!-- ENTRIES -->
+      <section id="entries" class="page">
+        <h1 class="page-heading">Your pages.</h1>
+        <p class="page-subtitle">Every thought you've decided to keep.</p>
+        <div class="toolbar">
+          <input id="searchInput" placeholder="Search your entries..." oninput="renderEntries()">
+          <select id="sortSelect" onchange="renderEntries()">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="az">Title A–Z</option>
+          </select>
+        </div>
+        <div id="allEntries" class="entry-grid"></div>
+      </section>
+
+      <!-- EDITOR -->
+      <section id="editorPage" class="page">
+        <h1 class="page-heading" id="editorHeading">A new page.</h1>
+        <p class="page-subtitle">Write whatever you need to write.</p>
+
+        <div class="editor">
+          <label>ENTRY TITLE</label>
+          <input id="entryTitle" placeholder="Give this page a title...">
+
+          <label>DATE</label>
+          <input id="entryDate" type="date">
+
+          <label>HOW ARE YOU FEELING?</label>
+          <div class="mood-row" id="moodPicker">
+            <button class="mood" onclick="chooseMood('😊',this)">😊</button>
+            <button class="mood" onclick="chooseMood('😌',this)">😌</button>
+            <button class="mood" onclick="chooseMood('🥹',this)">🥹</button>
+            <button class="mood" onclick="chooseMood('😔',this)">😔</button>
+            <button class="mood" onclick="chooseMood('😡',this)">😡</button>
+            <button class="mood" onclick="chooseMood('🤍',this)">🤍</button>
+            <button class="mood" onclick="chooseMood('✨',this)">✨</button>
+          </div>
+
+          <label>YOUR WRITING</label>
+          <textarea id="entryContent" placeholder="Dear diary...&#10;&#10;Start wherever your mind takes you."></textarea>
+
+          <label>PAPER STYLE</label>
+          <select id="entryPaper" onchange="previewPaper()">
+            <option value="plain">Classic paper</option>
+            <option value="lined">Lined notebook</option>
+            <option value="cream">Warm cream</option>
+            <option value="pink">Soft pink</option>
+            <option value="lavender">Lavender</option>
+            <option value="dark">Midnight paper</option>
+          </select>
+
+          <div class="paper-preview" id="paperPreview">
+            Your paper preview will appear here.
+          </div>
+
+          <div class="editor-actions">
+            <button class="primary" onclick="saveEntry()">Save entry</button>
+            <button class="secondary" onclick="toggleFavorite()">♡ Favorite</button>
+            <button class="secondary" onclick="showPage('entries')">Cancel</button>
+            <button class="secondary" id="deleteEntryBtn" onclick="deleteEntry()">Delete</button>
+          </div>
+          <p class="notice">Your writing is saved when you press Save entry.</p>
+        </div>
+      </section>
+
+      <!-- FAVORITES -->
+      <section id="favorites" class="page">
+        <h1 class="page-heading">Little keepsakes.</h1>
+        <p class="page-subtitle">The pages you wanted to hold onto.</p>
+        <div id="favoriteEntries" class="entry-grid"></div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="settings" class="page">
+        <h1 class="page-heading">Your space, your rules.</h1>
+        <p class="page-subtitle">Personalize your journal and manage your privacy.</p>
+
+        <div class="settings-card">
+          <h3>♡ Personal details</h3>
+          <label class="setting-label">DISPLAY NAME</label>
+          <input id="settingName" placeholder="Your name">
+          <button class="primary" onclick="saveName()">Save name</button>
+        </div>
+
+        <div class="settings-card">
+          <h3>✎ Your paper collection</h3>
+          <p>Choose the default look of your journal pages.</p>
+
+          <label class="setting-label">DEFAULT PAPER</label>
+          <select id="defaultPaper" onchange="saveSettings()">
+            <option value="plain">Classic paper</option>
+            <option value="lined">Lined notebook</option>
+            <option value="cream">Warm cream</option>
+            <option value="pink">Soft pink</option>
+            <option value="lavender">Lavender</option>
+            <option value="dark">Midnight paper</option>
+          </select>
+
+          <label class="setting-label">WRITING FONT</label>
+          <select id="fontChoice" onchange="saveSettings()">
+            <option value="DM Sans">DM Sans — Clean</option>
+            <option value="Playfair Display">Playfair — Elegant</option>
+            <option value="Caveat">Caveat — Handwritten</option>
+            <option value="Courier Prime">Courier — Typewriter</option>
+            <option value="Georgia">Georgia — Classic</option>
+            <option value="Arial">Arial — Simple</option>
+          </select>
+
+          <label class="setting-label">FONT SIZE</label>
+          <select id="fontSize" onchange="saveSettings()">
+            <option value="14">Small</option>
+            <option value="16">Medium</option>
+            <option value="18">Large</option>
+            <option value="21">Extra large</option>
+          </select>
+
+          <label class="setting-label">ACCENT COLOR</label>
+          <div class="color-row">
+            <div class="color-option" style="background:#997b70" onclick="setAccent('#997b70',this)"></div>
+            <div class="color-option" style="background:#a47b86" onclick="setAccent('#a47b86',this)"></div>
+            <div class="color-option" style="background:#857caa" onclick="setAccent('#857caa',this)"></div>
+            <div class="color-option" style="background:#718c7b" onclick="setAccent('#718c7b',this)"></div>
+            <div class="color-option" style="background:#b18b55" onclick="setAccent('#b18b55',this)"></div>
+            <div class="color-option" style="background:#555b67" onclick="setAccent('#555b67',this)"></div>
+          </div>
+
+          <label class="setting-label">CUSTOM PAPER COLOR</label>
+          <input type="color" id="customPaper" value="#fffdf8" onchange="saveSettings()">
+
+          <label class="setting-label">CUSTOM TEXT COLOR</label>
+          <input type="color" id="customText" value="#39332f" onchange="saveSettings()">
+
+          <button class="secondary" onclick="resetAppearance()">Reset appearance</button>
+        </div>
+
+        <div class="settings-card">
+          <h3>⌑ Privacy & password</h3>
+          <p>Change your password whenever you need to. Your current password is required.</p>
+
+          <input id="currentPassword" type="password" placeholder="Current password">
+          <input id="changedPassword" type="password" placeholder="New password">
+          <input id="confirmChangedPassword" type="password" placeholder="Confirm new password">
+
+          <button class="primary" onclick="changePassword()">Change password</button>
+          <p class="notice">Your password is stored as a hash in this browser. If you forget it, this version cannot recover it.</p>
+        </div>
+
+        <div class="settings-card">
+          <h3>⌑ Journal backup</h3>
+          <p>Download a copy of your entries so you can keep a backup.</p>
+          <button class="primary" onclick="exportJournal()">Export journal</button>
+          <label class="setting-label">RESTORE FROM BACKUP</label>
+          <input type="file" id="importFile" accept=".json,application/json">
+          <button class="secondary" onclick="importJournal()">Import backup</button>
+        </div>
+
+        <div class="settings-card">
+          <h3>Danger zone</h3>
+          <p>Deleting your journal permanently removes its saved entries and settings from this browser.</p>
+          <button class="secondary" onclick="deleteEverything()" style="color:#a35d5d">Delete my journal</button>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="toast">Saved.</div>
+
+<script>
+const KEY = "afterHoursAccount";
+const DATA_KEY = "afterHoursEntries";
+const SETTINGS_KEY = "afterHoursSettings";
+
+let account = null;
+let entries = [];
+let settings = {};
+let editingId = null;
+let selectedMood = "";
+let pendingFavorite = false;
+
+const defaultSettings = {
+  paper:"plain",
+  font:"DM Sans",
+  size:"16",
+  accent:"#997b70",
+  paperColor:"#fffdf8",
+  textColor:"#39332f"
+};
+
+function read(key, fallback) {
+  try {
+    const value = localStorage.getItem(key);
+    return value ? JSON.parse(value) : fallback;
+  } catch(e) {
+    return fallback;
+  }
+}
+
+function hashPassword(password, salt) {
+  // SHA-256 hash with a random salt.
+  // This is a basic local password check, not full journal encryption.
+  const bytes = new TextEncoder().encode(salt + password);
+  return crypto.subtle.digest("SHA-256", bytes).then(hash => {
+    return Array.from(new Uint8Array(hash))
+      .map(b => b.toString(16).padStart(2,"0")).join("");
+  });
+}
+
+function makeSalt() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes).map(b => b.toString(16).padStart(2,"0")).join("");
+}
+
+function showError(message) {
+  document.getElementById("authError").textContent = message;
+}
+
+async function createAccount() {
+  const name = document.getElementById("newName").value.trim();
+  const password = document.getElementById("newPassword").value;
+  const confirm = document.getElementById("confirmPassword").value;
+
+  if (!name || !password) return showError("Please fill in both fields.");
+  if (password.length < 6) return showError("Use at least 6 characters for your password.");
+  if (password !== confirm) return showError("Your passwords do not match.");
+  if (!crypto.subtle) return showError("Password setup needs a modern browser. Open this file in a recent Chrome or Edge browser.");
+
+  const salt = makeSalt();
+  const hash = await hashPassword(password,salt);
+
+  account = {name,salt,hash};
+  localStorage.setItem(KEY,JSON.stringify(account));
+  entries = [];
+  settings = {...defaultSettings};
+  saveAll();
+  openApp();
+}
+
+async function login() {
+  const password = document.getElementById("loginPassword").value;
+  if (!password) return showError("Enter your password.");
+  if (!crypto.subtle) return showError("Password checking needs a modern browser.");
+
+  const hash = await hashPassword(password,account.salt);
+  if (hash !== account.hash) return showError("Incorrect password. Try again.");
+
+  openApp();
+}
+
+function openApp() {
+  document.getElementById("authScreen").style.display = "none";
+  document.getElementById("app").style.display = "block";
+  updateGreeting();
+  applySettings();
+  renderAll();
+  document.getElementById("todayDate").textContent =
+    new Date().toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"});
+}
+
+function lockJournal() {
+  document.getElementById("app").style.display = "none";
+  document.getElementById("authScreen").style.display = "flex";
+  document.getElementById("loginForm").classList.remove("hidden");
+  document.getElementById("setupForm").classList.add("hidden");
+  document.getElementById("loginGreeting").textContent = "Welcome back, " + account.name + ".";
+  document.getElementById("loginPassword").value = "";
+  showError("");
+}
+
+function updateGreeting() {
+  document.getElementById("sideGreeting").textContent = "Hello, " + account.name + ".";
+  document.getElementById("welcomeTitle").textContent = "Welcome back, " + account.name + ".";
+  document.getElementById("settingName").value = account.name;
+}
+
+function saveAll() {
+  localStorage.setItem(DATA_KEY,JSON.stringify(entries));
+  localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));
+  document.getElementById("saveStatus").textContent = "All changes saved";
+}
+
+function toast(message) {
+  const el = document.getElementById("toast");
+  el.textContent = message;
+  el.classList.add("show");
+  setTimeout(()=>el.classList.remove("show"),2200);
+}
+
+function showPage(page,button) {
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(page).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  if (button) button.classList.add("active");
+  renderAll();
+}
+
+function newEntry() {
+  editingId = null;
+  selectedMood = "";
+  pendingFavorite = false;
+
+  document.getElementById("editorHeading").textContent = "A new page.";
+  document.getElementById("entryTitle").value = "";
+  document.getElementById("entryContent").value = "";
+  document.getElementById("entryDate").value = new Date().toISOString().slice(0,10);
+  document.getElementById("entryPaper").value = settings.paper || "plain";
+  document.getElementById("deleteEntryBtn").classList.add("hidden");
+  document.querySelectorAll(".mood").forEach(m=>m.classList.remove("selected"));
+
+  showPage("editorPage");
+  previewPaper();
+}
+
+function editEntry(id) {
+  const entry = entries.find(e=>e.id===id);
+  if (!entry) return;
+
+  editingId = id;
+  selectedMood = entry.mood || "";
+  pendingFavorite = !!entry.favorite;
+
+  document.getElementById("editorHeading").textContent = "Revisiting a page.";
+  document.getElementById("entryTitle").value = entry.title;
+  document.getElementById("entryContent").value = entry.content;
+  document.getElementById("entryDate").value = entry.date;
+  document.getElementById("entryPaper").value = entry.paper || "plain";
+  document.getElementById("deleteEntryBtn").classList.remove("hidden");
+
+  document.querySelectorAll(".mood").forEach(m=>{
+    m.classList.toggle("selected",m.textContent===selectedMood);
+  });
+
+  showPage("editorPage");
+  previewPaper();
+}
+
+function chooseMood(mood,button) {
+  selectedMood = mood;
+  document.querySelectorAll(".mood").forEach(m=>m.classList.remove("selected"));
+  button.classList.add("selected");
+}
+
+function saveEntry() {
+  const title = document.getElementById("entryTitle").value.trim();
+  const content = document.getElementById("entryContent").value.trim();
+  const date = document.getElementById("entryDate").value;
+
+  if (!title || !content) {
+    toast("Add a title and some writing first.");
+    return;
+  }
+
+  const existing = entries.find(e=>e.id===editingId);
+
+  const entry = {
+    id:editingId || Date.now().toString(),
+    title,
+    content,
+    date:date || new Date().toISOString().slice(0,10),
+    mood:selectedMood,
+    paper:document.getElementById("entryPaper").value,
+    favorite:existing ? existing.favorite : pendingFavorite,
+    updated:new Date().toISOString()
+  };
+
+  if (editingId) {
+    entries = entries.map(e=>e.id===editingId ? entry : e);
+  } else {
+    entries.unshift(entry);
+  }
+
+  saveAll();
+  toast("Your page has been saved.");
+  showPage("entries");
+}
+
+function toggleFavorite() {
+  if (!editingId) {
+    pendingFavorite = !pendingFavorite;
+    toast(pendingFavorite ? "Marked as a favorite." : "Favorite removed.");
+    return;
+  }
+
+  const entry = entries.find(e=>e.id===editingId);
+  if (entry) {
+    entry.favorite = !entry.favorite;
+    pendingFavorite = entry.favorite;
+    saveAll();
+    toast(entry.favorite ? "Added to favorites." : "Removed from favorites.");
+  }
+}
+
+function deleteEntry() {
+  if (!editingId) return;
+  if (!confirm("Delete this journal entry?")) return;
+
+  entries = entries.filter(e=>e.id!==editingId);
+  saveAll();
+  toast("Entry deleted.");
+  showPage("entries");
+}
+
+function paperStyle(type) {
+  const styles = {
+    plain:{bg:"#fffdf8",color:"#39332f",background:"none"},
+    lined:{bg:"#fffdf8",color:"#39332f",background:"repeating-linear-gradient(to bottom,#fffdf8 0px,#fffdf8 29px,#e7ddd2 30px)"},
+    cream:{bg:"#f1e5ce",color:"#55483c",background:"none"},
+    pink:{bg:"#f9e7e8",color:"#684b53",background:"none"},
+    lavender:{bg:"#eee8f8",color:"#514966",background:"none"},
+    dark:{bg:"#28252d",color:"#eee7e2",background:"none"}
+  };
+  return styles[type] || styles.plain;
+}
+
+function previewPaper() {
+  const type = document.getElementById("entryPaper").value;
+  const style = paperStyle(type);
+  const preview = document.getElementById("paperPreview");
+  preview.style.background = style.background || style.bg;
+  preview.style.color = style.color;
+  preview.textContent = "Your thoughts deserve a page of their own...";
+  preview.style.fontFamily = settings.font || "DM Sans";
+}
+
+function renderAll() {
+  renderEntries();
+  renderFavorites();
+  renderRecent();
+  updateStats();
+}
+
+function card(entry) {
+  const preview = entry.content.replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const title = entry.title.replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  return `
+    <article class="entry-card" onclick="editEntry('${entry.id}')">
+      <span class="favorite">${entry.favorite ? "♥" : ""}</span>
+      <div class="entry-meta">${entry.date} ${entry.mood || ""}</div>
+      <h3>${title}</h3>
+      <p>${preview}</p>
+      <div class="entry-meta">Open page →</div>
+    </article>`;
+}
+
+function renderEntries() {
+  const container = document.getElementById("allEntries");
+  if (!container) return;
+
+  const query = (document.getElementById("searchInput")?.value || "").toLowerCase();
+  const sort = document.getElementById("sortSelect")?.value || "newest";
+
+  let list = entries.filter(e=>
+    e.title.toLowerCase().includes(query) ||
+    e.content.toLowerCase().includes(query)
+  );
+
+  if (sort==="oldest") list.sort((a,b)=>a.date.localeCompare(b.date));
+  else if (sort==="az") list.sort((a,b)=>a.title.localeCompare(b.title));
+  else list.sort((a,b)=>b.updated.localeCompare(a.updated));
+
+  container.innerHTML = list.length
+    ? list.map(card).join("")
+    : '<div class="empty">No pages found. Start writing something new.</div>';
+}
+
+function renderFavorites() {
+  const container = document.getElementById("favoriteEntries");
+  if (!container) return;
+  const list = entries.filter(e=>e.favorite);
+  container.innerHTML = list.length
+    ? list.map(card).join("")
+    : '<div class="empty">Your favorite pages will live here.</div>';
+}
+
+function renderRecent() {
+  const container = document.getElementById("recentEntries");
+  if (!container) return;
+  const list = [...entries].sort((a,b)=>b.updated.localeCompare(a.updated)).slice(0,3);
+  container.innerHTML = list.length
+    ? list.map(card).join("")
+    : '<div class="empty">Your first entry is waiting to be written. ✦</div>';
+}
+
+function updateStats() {
+  document.getElementById("totalEntries").textContent = entries.length;
+  document.getElementById("favoriteCount").textContent = entries.filter(e=>e.favorite).length;
+  document.getElementById("writingDays").textContent = new Set(entries.map(e=>e.date)).size;
+}
+
+function saveName() {
+  const name = document.getElementById("settingName").value.trim();
+  if (!name) return toast("Please enter a name.");
+  account.name = name;
+  localStorage.setItem(KEY,JSON.stringify(account));
+  updateGreeting();
+  toast("Your name has been updated.");
+}
+
+function applySettings() {
+  document.documentElement.style.setProperty("--accent",settings.accent);
+  document.documentElement.style.setProperty("--font",`"${settings.font}", sans-serif`);
+  document.documentElement.style.setProperty("--paper",settings.paperColor);
+  document.documentElement.style.setProperty("--text",settings.textColor);
+
+  document.getElementById("defaultPaper").value = settings.paper;
+  document.getElementById("fontChoice").value = settings.font;
+  document.getElementById("fontSize").value = settings.size;
+  document.getElementById("customPaper").value = settings.paperColor;
+  document.getElementById("customText").value = settings.textColor;
+
+  document.querySelectorAll(".color-option").forEach(el=>{
+    el.classList.toggle("selected",el.style.backgroundColor===settings.accent);
+  });
+}
+
+function saveSettings() {
+  settings.paper = document.getElementById("defaultPaper").value;
+  settings.font = document.getElementById("fontChoice").value;
+  settings.size = document.getElementById("fontSize").value;
+  settings.paperColor = document.getElementById("customPaper").value;
+  settings.textColor = document.getElementById("customText").value;
+  saveAll();
+  applySettings();
+  toast("Appearance updated.");
+}
+
+function setAccent(color,button) {
+  settings.accent = color;
+  saveAll();
+  applySettings();
+  toast("Accent color changed.");
+}
+
+function resetAppearance() {
+  settings = {...defaultSettings};
+  saveAll();
+  applySettings();
+  toast("Appearance reset.");
+}
+
+async function changePassword() {
+  const current = document.getElementById("currentPassword").value;
+  const next = document.getElementById("changedPassword").value;
+  const confirmNext = document.getElementById("confirmChangedPassword").value;
+
+  if (!current || !next || !confirmNext) return toast("Fill in all password fields.");
+  if (next.length < 6) return toast("Use at least 6 characters.");
+  if (next !== confirmNext) return toast("New passwords do not match.");
+
+  const currentHash = await hashPassword(current,account.salt);
+  if (currentHash !== account.hash) return toast("Your current password is incorrect.");
+
+  const salt = makeSalt();
+  account.salt = salt;
+  account.hash = await hashPassword(next,salt);
+  localStorage.setItem(KEY,JSON.stringify(account));
+
+  ["currentPassword","changedPassword","confirmChangedPassword"].forEach(id=>{
+    document.getElementById(id).value = "";
+  });
+  toast("Your password has been changed.");
+}
+
+function exportJournal() {
+  const backup = {
+    account:account,
+    entries:entries,
+    settings:settings,
+    exported:new Date().toISOString()
+  };
+
+  const blob = new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "after-hours-journal-backup.json";
+  a.click();
+  URL.revokeObjectURL(url);
+  toast("Backup downloaded.");
+}
+
+function importJournal() {
+  const file = document.getElementById("importFile").files[0];
+  if (!file) return toast("Choose a backup file first.");
+  if (!confirm("Importing will replace your current journal. Continue?")) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const backup = JSON.parse(reader.result);
+      if (!Array.isArray(backup.entries) || !backup.account || !backup.settings) {
+        throw new Error("Invalid backup");
+      }
+      if (backup.account.name !== account.name) {
+        throw new Error("This backup belongs to a different journal account.");
+      }
+      entries = backup.entries;
+      settings = backup.settings;
+      saveAll();
+      applySettings();
+      renderAll();
+      toast("Backup restored.");
+    } catch(error) {
+      toast(error.message || "Could not read that backup.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function deleteEverything() {
+  const answer = prompt('Type DELETE to permanently erase this journal.');
+  if (answer !== "DELETE") return toast("Nothing was deleted.");
+
+  localStorage.removeItem(KEY);
+  localStorage.removeItem(DATA_KEY);
+  localStorage.removeItem(SETTINGS_KEY);
+  location.reload();
+}
+
+// STARTUP
+(function init() {
+  account = read(KEY,null);
+  entries = read(DATA_KEY,[]);
+  settings = {...defaultSettings,...read(SETTINGS_KEY,{})};
+
+  if (account) {
+    document.getElementById("setupForm").classList.add("hidden");
+    document.getElementById("loginForm").classList.remove("hidden");
+    document.getElementById("loginGreeting").textContent = "Welcome back, " + account.name + ".";
+  }
+})();
+</script>
+
+</body>
+</html>
